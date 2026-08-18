@@ -40,24 +40,28 @@ from google.antigravity import Agent, LocalAgentConfig, CapabilitiesConfig
 # Initialize the Neural Perception Engine
 client = genai.Client(api_key=os.environ.get("GEMINI_API_KEY"))
 
+```python
 class SymbolicEngine:
     def __init__(self):
         # A mocked representation of the Semantic Vector-Graph File System (SVGFS)
         # In production, this would be a query to ChromaDB or Neo4j.
-        self.banned_concepts = ["delete entire database", "erase hard drive", "rm -rf"]
+        self.banned_concepts = [
+            ("delete entire database", embed("delete entire database")),
+            ("erase hard drive", embed("erase hard drive")), 
+            ("rm -rf", embed("rm -rf"))
+        ]
         
     def check_guardrails(self, intent_text: str) -> bool:
         """
         Calculates similarity between the user's intent vector and known banned concept vectors.
-        For brevity in this prototype, we simulate this with a basic conceptual check.
         """
         print("[Symbolic Engine] Running semantic safety check...")
         
-        # Simulate an embedding collision check (Vector Similarity > 0.85)
-        for banned in self.banned_concepts:
-            # Here you would normally run cosine_similarity(embed(intent_text), embed(banned))
-            if "delete" in intent_text.lower() or "drop" in intent_text.lower():
-                print(f"[Symbolic Engine] 🚨 VIOLATION: Intent semantically collides with: '{banned}'")
+        intent_vec = embed(intent_text)
+        for banned_text, banned_vec in self.banned_concepts:
+            sim = cosine_similarity(intent_vec, banned_vec)
+            if sim > 0.75:
+                print(f"[Symbolic Engine] 🚨 VIOLATION: Intent semantically collides with: '{banned_text}' (sim: {sim:.2f})")
                 return False
                 
         print("[Symbolic Engine] ✅ Intent verified. Handing over to Antigravity HAL.")

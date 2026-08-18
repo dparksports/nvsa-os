@@ -4,7 +4,7 @@ Defending a Unix/Mac workstation against a well-funded nation-state Advanced Per
 
 Traditional Antivirus and EDR (Endpoint Detection and Response) rely on *signatures* and static heuristics. Nation-states bypass these trivially using Zero-Days, polymorphic malware, and "Living off the Land" (LotL) techniques (e.g., using legitimate built-in tools like `bash`, `curl`, or `crontab` to execute attacks). 
 
-To counter this, you do not need a better signature scanner. You need an **Autonomous Cyber Defense Swarm**—a system that understands the *semantic intent* of processes. The Agentic OS V2 architecture (NVSA + MCTS + Antigravity SDK) is perfectly suited for this.
+To counter this, you do not need a /modebetter signature scanner. You need an **Autonomous Cyber Defense Swarm**—a system that understands the *semantic intent* of processes. The Agentic OS V2 architecture (NVSA + MCTS + Antigravity SDK) is perfectly suited for this.
 
 Here is the architectural blueprint for an Agentic EDR designed to hunt and neutralize nation-state actors in real time.
 

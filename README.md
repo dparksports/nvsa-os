@@ -7,7 +7,8 @@
 [![Python 3.12](https://img.shields.io/badge/Python-3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
 [![Google Antigravity](https://img.shields.io/badge/Google-Antigravity_SDK-4285F4?style=for-the-badge&logo=google&logoColor=white)](https://ai.google.dev)
 [![Gemini Embeddings](https://img.shields.io/badge/Gemini-text--embedding--004-00A67E?style=for-the-badge&logo=google-gemini&logoColor=white)](https://ai.google.dev)
-[![Tests: 11/11 Passing](https://img.shields.io/badge/Tests-11%2F11%20Passing-success?style=for-the-badge)](./run_tests.py)
+[![Tests: 45/45 Passing](https://img.shields.io/badge/Tests-45%2F45%20Passing-success?style=for-the-badge)](./run_tests.py)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg?style=for-the-badge)](./LICENSE)
 
 <br/>
 
@@ -110,6 +111,10 @@ Every completed R-Call outcome, execution time, and generated command is committ
 The repository contains comprehensive technical specifications developed throughout the project:
 
 * 📄 [`ARCHITECTURE.md`](./ARCHITECTURE.md): Complete 5-phase pipeline architecture, class diagrams, and mathematical formulations.
+* 📄 [`CHANGES.md`](./CHANGES.md): Comprehensive change log, design rationales, and audit history.
+* 📄 [`PHASE_1_REVIEW_AND_NEXT_STEPS.md`](./PHASE_1_REVIEW_AND_NEXT_STEPS.md): Phase 1 retrospective and Phase 2 architecture roadmap.
+* 📄 [`APT_DEFENSE_ARCHITECTURE.md`](./APT_DEFENSE_ARCHITECTURE.md): Agentic EDR architecture leveraging NVSA and eBPF sensors.
+* 📄 [`APT_DEFENSE_IMPLEMENTATION.md`](./APT_DEFENSE_IMPLEMENTATION.md): Step-by-step implementation guide for real-time cyber defense and kill chain execution.
 * 📄 [`SDK_INTEGRATION.md`](./SDK_INTEGRATION.md): Deep-dive reference on `google-antigravity` (Agent lifecycle, hooks, policies, MCP servers, subagents).
 * 📄 [`VERIFICATION.md`](./VERIFICATION.md): Verification test plan, unit & integration test suite with expected outputs.
 * 📄 [`NVSA_VALUE_PROPOSITION.md`](./NVSA_VALUE_PROPOSITION.md): Conceptual breakdown of why NVSA is necessary on top of the Antigravity SDK.
@@ -127,6 +132,7 @@ The repository contains comprehensive technical specifications developed through
 * Python 3.12+
 * Google Antigravity SDK (`pip install google-antigravity`)
 * Google GenAI SDK (`pip install google-genai`)
+* NumPy & FAISS (`pip install numpy faiss-cpu`)
 
 ```bash
 # Clone the repository
@@ -137,8 +143,8 @@ cd nvsa-os
 source .venv/bin/activate
 ```
 
-### Running the Smoke Test Suite
-The automated test suite runs 11 verification tests covering neural embeddings, SVGFS vector operations, symbolic thresholding, and mocked end-to-end execution:
+### Running the Full Test Suite
+The automated test suite runs 45 verification tests covering neural embeddings, SVGFS vector operations, FAISS index acceleration, symbolic thresholding, V1 pipeline, V2 MCTS UCB1 engine, Process Reward Model (PRM), and the EDR HyperKernel with MITRE ATT&CK rules:
 
 ```bash
 python run_tests.py
@@ -146,25 +152,86 @@ python run_tests.py
 
 **Expected Output:**
 ```text
+--- NeuralLayer ---
   PASS  mock_embed_deterministic
   PASS  mock_embed_dim
+  PASS  mock_embed_distinct_vectors
+  PASS  mock_embed_unit_norm
+
+--- SVGFS ---
   PASS  svgfs_self_similarity
   PASS  svgfs_dim_guard
+  PASS  svgfs_filter_type
+  PASS  svgfs_retrieval_count
+
+--- SymbolicEngine ---
   PASS  sym_deny
   PASS  sym_warn_allows
   PASS  sym_below_threshold_allows
+  PASS  sym_deny_beats_warn
+
+--- sys_infer ---
+  PASS  sys_infer_ruleset_filters_matching
+  PASS  sys_infer_ruleset_filters_nonmatching
+
+--- sys_teach ---
+  PASS  sys_teach_stores_entry
+  PASS  sys_teach_entry_in_svgfs
+  PASS  sys_teach_tags_correct
+
+--- V1 Pipeline ---
   PASS  rcall_safe_allowed
   PASS  rcall_output_not_none
   PASS  rcall_episodic_written
+  PASS  rcall_memory_id_is_int
+  PASS  rcall_has_rcall_id
+  PASS  rcall_elapsed_nonzero
   PASS  rcall_episodic_in_svgfs
+  PASS  rcall_blocked_not_allowed
+  PASS  rcall_blocked_no_output
+  PASS  rcall_blocked_episodic_written
+
+--- MCTSNode UCB1 ---
+  PASS  ucb1_unvisited_inf
+  PASS  ucb1_high_value_beats_low
+  PASS  ucb1_no_parent_returns_zero
+
+--- V2 MCTS expand_and_search ---
+  PASS  mcts_returns_verified_cmd
+  PASS  mcts_exhausted_returns_fallback
+
+--- V2 bootstrap_rules idempotency ---
+  PASS  v2_bootstrap_idempotent_rule_count
+  PASS  v2_bootstrap_preserves_episodic
+
+--- V2 execute_intent ---
+  PASS  v2_execute_allowed
+  PASS  v2_execute_output
+  PASS  v2_execute_memory_id_int
+  PASS  v2_execute_elapsed_nonzero
+  PASS  v2_execute_blocked
+  PASS  v2_execute_blocked_no_output
+  PASS  v2_execute_blocked_episodic_written
+
+--- EDR HyperKernel ---
+  PASS  edr_mitre_rules_loaded
+  PASS  edr_alert_added
+  PASS  edr_status_total_alerts
+  PASS  edr_status_svgfs_mitre
 
 ========================================
-Results: 11 passed, 0 failed
+Results: 45 passed, 0 failed
 ```
 
 ### Running Agentic OS V2 (MCTS + NVSA)
 ```bash
 python nvsa_os_v2.py
+```
+
+### Running Agentic EDR HyperKernel & Sensor Daemon
+```bash
+python edr_hyperkernel.py
+python ebpf_sensor.py
 ```
 
 ---
@@ -187,4 +254,4 @@ AlphaCode          Lean Dojo         LATS        AlphaGeometry   AlphaCodium
 ---
 
 ## ⚖️ License
-MIT License. Developed for the Google Antigravity and Agentic AI Research Community.
+Licensed under the [Apache License, Version 2.0](./LICENSE). Distributed for the Google Antigravity and Agentic AI Research Community.

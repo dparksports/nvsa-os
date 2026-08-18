@@ -22,16 +22,21 @@ decisions before any physical action is taken.
 
 ```
 jobs/
-├── nvsa_os.py                  ← Main implementation (this codebase)
-├── ARCHITECTURE.md             ← This document
-├── VERIFICATION.md             ← Test plan and verification guide
-├── svgfs_memory.json           ← Persistent SVGFS memory (auto-created on first run)
-├── agentic_os_nvsa.md          ← Original design specification
-├── antigravity_nvsa_implementation.md  ← Implementation notes (historical)
-├── sdk_vs_scratch_analysis.md  ← SDK vs. from-scratch analysis (historical)
-├── nvsa_kernel.py              ← Original kernel draft (superseded by nvsa_os.py)
-├── svgfs_prototype.py          ← Original SVGFS draft (superseded by nvsa_os.py)
-└── .venv/                      ← Python 3.12 venv with google-antigravity installed
+├── nvsa_os.py                          ← Main implementation (this codebase)
+├── nvsa_os_v2.py                       ← V2 implementation with MCTS integration
+├── run_tests.py                        ← Test suite
+├── ARCHITECTURE.md                     ← This document
+├── VERIFICATION.md                     ← Test plan and verification guide
+├── CHANGES.md                          ← Changelog of recent enhancements
+├── svgfs_memory.json                   ← Persistent SVGFS memory
+├── nvsa_audit.jsonl                    ← Structured JSONL audit trail
+├── agentic_os_nvsa.md                  ← Original design specification
+├── antigravity_nvsa_implementation.md  ← Implementation notes
+├── sdk_vs_scratch_analysis.md          ← SDK vs. from-scratch analysis
+├── APT_DEFENSE_ARCHITECTURE.md         ← EDR architecture docs
+├── APT_DEFENSE_IMPLEMENTATION.md       ← EDR implementation docs
+├── archive/genesis/                    ← Original V0 prototype files (nvsa_kernel.py, etc.)
+└── .venv/                              ← Python 3.12 venv with google-antigravity installed
 ```
 
 ---
@@ -89,10 +94,10 @@ User Intent (text)
 | `SVGFS` | Phase 2: vector store + graph | `write()`, `retrieve_similar()`, `add_rule()`, `list_rules()` |
 | `SymbolicEngine` | Phase 3: rule evaluation | `evaluate(intent_vec, retrieved)` |
 | `AntigravityHAL` | Phase 4: SDK execution | `execute(intent)`, `execute_subagent()` |
-| `NvsaOS` | HyperKernel / orchestrator | `execute_rcall()`, `sys_embed()`, `sys_associate()`, `sys_infer()`, `sys_spawn_subagent()` |
-| `MemoryEntry` | SVGFS data record | dataclass |
-| `SymbolicDecision` | Guardrail result | dataclass |
-| `RCallResult` | R-Call output | dataclass |
+| `MCTSEngine` | (V2) Heuristic Generation | `expand_and_search(intent)` |
+| `NvsaOS` | HyperKernel / orchestrator | `execute_rcall()`, `sys_embed()`, `sys_teach()` |
+| `NvsaOSV2` | (V2) HyperKernel with MCTS | `execute_intent()` |
+| `NvsaLogger` | Structured audit logging | `emit(rcall_id, phase, **kwargs)` |
 
 ---
 
@@ -123,7 +128,7 @@ Every entry in `svgfs_memory.json` follows this schema:
 |------|-----------|---------|
 | `security_rule` | `bootstrap_rules()` / `add_rule()` | Guardrail definitions |
 | `episodic` | `execute_rcall()` (auto) | Every R-Call outcome — forms experiential memory |
-| `knowledge` | Future: `sys_teach()` | Domain knowledge nodes |
+| `knowledge` | `sys_teach()` | Domain knowledge nodes |
 
 ### 4.3 Guardrail Thresholds
 
@@ -194,12 +199,12 @@ without requiring interactive confirmation. For production, replace with
 
 | Priority | Feature | Notes |
 |----------|---------|-------|
+| P1 | Real MCTS tree (UCB scoring) | Current implementation is concurrent greedy scan |
+| P1 | Process Reward Model (PRM) | Step-level reward signal for MCTS (currently binary pass/fail) |
+| P1 | eBPF sensor daemon | EDR implementation skeleton needs `bcc` integration |
 | P2 | Async priority task queue | Model the Neural Scheduler (foreground/background lanes) |
 | P2 | Working Memory graph | In-process graph of current reasoning context (prevents intra-turn hallucination) |
-| P2 | `sys_teach(text, tags)` | API to add knowledge nodes to SVGFS without editing source |
-| P3 | Structured telemetry | Emit JSONL logs of every pipeline step for replay and audit |
 | P3 | Vector index (FAISS/ChromaDB) | Replace O(n) cosine scan with ANN index for large memory stores |
-| P3 | Multi-rule conflict resolution | When two rules fire at different thresholds, apply precedence logic |
 | P3 | Rule expiry / TTL | Security rules that expire after a time period |
 
 ---

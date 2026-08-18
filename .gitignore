@@ -11,6 +11,11 @@ venv/
 
 # Runtime artifacts — SVGFS persistent memory (generated at runtime, not source)
 svgfs_memory.json
+svgfs_memory_v2.json
+nvsa_audit.jsonl
+
+# Packages / Installers
+*.deb
 
 # Editor / OS
 .DS_Store
@@ -18,4 +23,3 @@ svgfs_memory.json
 *.swo
 .idea/
 .vscode/
-svgfs_memory_v2.json
