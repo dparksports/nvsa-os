@@ -251,7 +251,10 @@ AlphaCode          Lean Dojo         LATS        AlphaGeometry   AlphaCodium
 * **AlphaGeometry (2024)**: Combined neural heuristic guessing with deterministic algebraic deduction.
 * **AlphaCodium (2024)**: Implemented iterative test-driven repair loops for software generation.
 
+Distributed for the Google Antigravity and Agentic AI Research Community.
+
 ---
 
-## ⚖️ License
-Licensed under the [Apache License, Version 2.0](./LICENSE). Distributed for the Google Antigravity and Agentic AI Research Community.
+Copyright © 2026 Dan Park.
+Released under the [Apache License 2.0](LICENSE).
+Made with ❤️ in California.
